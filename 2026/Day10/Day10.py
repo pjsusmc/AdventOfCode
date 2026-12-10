@@ -10,7 +10,28 @@ DIRS = ((-1, 0), (1, 0), (0, -1), (0, 1))     # Up, down, left, right
 
 def parse_regions(text: str) -> list[list[str]]:
     """Split the puzzle input on blank lines into region grids."""
-    return [block.splitlines() for block in text.strip().split("\n\n")]
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    regions: list[list[str]] = []
+    current: list[str] = []
+
+    for line in normalized.split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            if current:
+                regions.append(current)
+                current = []
+            continue
+        current.append(stripped)
+
+    if current:
+        regions.append(current)
+
+    for grid in regions:
+        width = len(grid[0])
+        if any(len(row) != width for row in grid):
+            raise ValueError("Region grid has inconsistent row widths")
+
+    return regions
 
 
 def robot_mazes(grid: list[str]):
